@@ -1,0 +1,57 @@
+app_name: ainovel-agent
+version: 1.4.0
+data_dir: data
+projects_dir: data/projects
+reference_corpus_dir: data/reference_corpus
+log_level: INFO
+
+database:
+  path: data/ainovel.db
+  wal_mode: true
+  archive_threshold: 500
+
+model_router:
+  lightweight_provider: openai2
+  heavy_provider: openai1
+  allow_disable_modules: true
+  enabled_modules:
+    style: true
+    memory: true
+    review: true
+    agent_pipeline: true
+
+providers:
+  openai1:
+    provider: openai
+    api_key: "sk-7de4f22afe304795a33e598c7b0d869d"
+    base_url: https://api.deepseek.com
+    model: deepseek-v4-pro
+    tier: heavy
+    max_tokens: 4096
+    temperature: 0.7
+    timeout: 120
+    enabled: true
+
+  openai2:
+    provider: openai
+    api_key: "sk-7de4f22afe304795a33e598c7b0d869d"
+    base_url: https://api.deepseek.com
+    model: deepseek-v4-flash
+    tier: lightweight
+    max_tokens: 2048
+    temperature: 0.3
+    timeout: 60
+    enabled: true
+
+default_project:
+  name: 未命名项目
+  genre: 仙侠
+  genres: ["仙侠"]
+  romance_type: 无情感线
+  target_words: 1000000
+  chapter_words: 3000
+  update_frequency: 1
+  plot_pace: medium
+  style_intensity: 0.7
+  review_strictness: 0.6
+  workflow_mode: semi

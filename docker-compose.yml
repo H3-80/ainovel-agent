@@ -1,0 +1,66 @@
+# =========================================
+# ainovel-agent Docker Compose
+# 一键启动：docker compose up -d
+# 说明书 4.2 阶段四：可视化界面封装 & 整体优化验收
+# =========================================
+version: "3.9"
+
+services:
+  ainovel-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ainovel-agent:1.0.0
+    container_name: ainovel-agent
+    restart: unless-stopped
+    ports:
+      - "7860:7860"
+    volumes:
+      # 持久化数据（项目、范文、记忆、断点）
+      - ./data:/app/data
+      # 配置文件（修改后重启容器生效）
+      - ./configs:/app/configs:ro
+      # 第三方源码（按需挂载）
+      - ./third_party:/app/third_party:ro
+    environment:
+      - TZ=Asia/Shanghai
+      # LLM 配置（优先级高于 configs/config.yaml）
+      # 解除下行注释并填入实际值
+      # - OPENAI_API_KEY=sk-xxx
+      # - OPENAI_BASE_URL=https://api.openai.com/v1
+      # - OPENAI_MODEL=gpt-4o-mini
+      # - OLLAMA_BASE_URL=http://host.docker.internal:11434/v1
+      # - OLLAMA_MODEL=qwen2.5:7b
+      # 工作流默认模式
+      - AINOVEL_CONFIG=/app/configs/config.yaml
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:7860/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+# 可选：本地 Ollama 服务（说明书 5.2 分级调度轻量任务）
+# 取消注释以同时启动 Ollama
+#  ollama:
+#    image: ollama/ollama:latest
+#    container_name: ainovel-ollama
+#    restart: unless-stopped
+#    ports:
+#      - "11434:11434"
+#    volumes:
+#      - ollama_data:/root/.ollama
+#    deploy:
+#      resources:
+#        reservations:
+#          devices:
+#            - driver: nvidia
+#              capabilities: [gpu]
+#
+# volumes:
+#   ollama_data:

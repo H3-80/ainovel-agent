@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Loom · 织布机</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <!-- 欢迎页:没有打开项目时显示 -->
+  <div id="welcome" class="welcome">
+    <div class="welcome-card">
+      <div class="welcome-head">
+        <svg class="weave-mark" viewBox="0 0 38 38" fill="none" aria-hidden="true">
+          <path class="warp" d="M7 4v30M14 4v30M21 4v30M28 4v30" stroke-width="1.5"/>
+          <path class="weft" d="M3 12h26M3 20h20M3 28h30" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <div class="logo">Loom</div>
+          <p class="tag">不替你写书。帮你把书写得更像你。</p>
+        </div>
+      </div>
+
+      <div class="journey-strip" aria-hidden="true">
+        <span class="js-on">① 接入模型</span><i>—</i><span>② 开一本书</span><i>—</i><span>③ 外置大脑</span><i>—</i><span>④ 你的声音</span><i>—</i><span>⑤ 织第一章</span>
+      </div>
+
+      <!-- 第一步:接入模型(连一次全局记住,新书自动继承) -->
+      <div id="connect-block" class="connect-block">
+        <div class="cb-status">
+          <span id="cb-dot" class="cb-dot"></span>
+          <span id="cb-text">正在检查接入状态…</span>
+        </div>
+        <button id="btn-connect" class="primary">接入模型</button>
+      </div>
+
+      <!-- 板块②:我的书架(主体)——新建/导入/样例过的书都在这,点一下继续写 -->
+      <div id="recent-block" class="welcome-block hidden">
+        <h3>我的书架</h3>
+        <ul id="recent-list" class="shelf"></ul>
+      </div>
+
+      <!-- 板块③:开一本书(表单收进弹层,一屏一事) -->
+      <div class="welcome-actions">
+        <button id="btn-new-book" class="primary"><span class="ico" data-ico="plus"></span> 新建一本书</button>
+        <button id="btn-import-book"><span class="ico" data-ico="export"></span> 导入已有的书</button>
+        <button id="btn-import-folder"><span class="ico" data-ico="plus"></span> 导入资料夹</button>
+        <button id="btn-sample" class="ghost"><span class="ico" data-ico="sample"></span> 看看样例</button>
+      </div>
+      <div id="welcome-error" class="error"></div>
+    </div>
+  </div>
+
+  <!-- 主界面 -->
+  <div id="app" class="app hidden">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="weave-mark" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path class="warp" d="M4 2v16M8 2v16M12 2v16M16 2v16" stroke-width="1.2"/>
+          <path class="weft" d="M2 7h14M2 13h11" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span id="proj-title">—</span>
+      </div>
+      <span class="topbar-spacer"></span>
+      <span id="kbd-hint" class="kbd-hint" title="命令面板:一切操作都在这(⌘K / Ctrl+K)">⌘K</span>
+      <button id="btn-write-next" class="mini primary">写下一章</button>
+      <button id="btn-theme" class="ghost icon-btn" title="明暗主题(切换)"></button>
+      <button id="btn-focus" class="ghost icon-btn" title="专注模式 ⌘." data-ico="focus"></button>
+      <button id="btn-settings" class="ghost icon-btn" title="设置:后端 / 模型 / API Key / 字数" data-ico="skills"></button>
+      <button id="btn-close-proj" class="ghost" title="退出当前这本书,回首页新建或打开别的书"><span class="ico" data-ico="back"></span> 回首页</button>
+    </header>
+
+    <main class="main">
+      <aside class="sidebar">
+        <div class="side-section">
+          <div class="side-head">
+            <span><span class="ico" data-ico="chapters"></span> 正文</span>
+          </div>
+          <ul id="chapters" class="list"></ul>
+        </div>
+
+        <div class="side-section" id="brain-section">
+          <div class="side-head"><span><span class="ico" data-ico="brain"></span> 设定 <span class="side-sub">外置大脑</span></span></div>
+          <ul id="brain" class="list"></ul>
+        </div>
+
+        <div class="side-section" id="threads-section">
+          <ul id="studio-nav" class="list">
+            <li id="nav-threads"><span class="ico" data-ico="history"></span> 脉络 <span class="side-sub">时间轴 · 伏笔 · 专名</span></li>
+          </ul>
+        </div>
+
+        <div class="side-section" id="voice-section">
+          <div class="side-head"><span><span class="ico" data-ico="fingerprint"></span> 你的声音</span></div>
+          <ul id="voice" class="list"></ul>
+          <div class="voice-card" id="fp-card">
+            <div id="fp-source" class="vc-body"></div>
+            <button id="btn-seed" class="mini"><span class="ico" data-ico="seed"></span> 喂样本,让它懂你</button>
+          </div>
+        </div>
+
+        <details class="side-section side-backstage">
+          <summary><span class="ico disclosure" data-ico="chevron"></span> 幕后 <span class="side-sub">5 道工序 · 方法论</span></summary>
+          <ul id="agents" class="list"></ul>
+          <ul id="skills" class="list"></ul>
+        </details>
+      </aside>
+
+      <section class="editor-pane">
+        <div class="editor-head">
+          <div class="path"><span class="dirty-dot"></span><span id="editor-path">选左边一个文件来看/改</span></div>
+          <div class="editor-actions">
+            <button id="btn-search" class="ghost hidden" title="章内搜索 ⌘F" data-ico="search"></button>
+            <button id="btn-preview" class="ghost hidden" title="渲染预览 / 纯文本编辑 切换"><span class="ico" data-ico="edit"></span> 预览</button>
+            <button id="btn-history" class="ghost hidden" title="本章版本历史"><span class="ico" data-ico="history"></span> 历史</button>
+            <button id="btn-sensitive" class="ghost hidden" title="违禁词自检(本地粗筛,只提示不阻断)"><span class="ico" data-ico="warn"></span> 违禁词</button>
+            <button id="btn-outline" class="ghost hidden" title="看/改本章细纲(分镜场景骨头)"><span class="ico" data-ico="outline"></span> 本章细纲</button>
+            <button id="btn-outline-regen" class="ghost hidden" title="重新生成本章细纲(覆盖当前细纲)"><span class="ico" data-ico="redo"></span> 重新生成细纲</button>
+            <button id="btn-debug" class="ghost hidden" title="除虫:对照前几章与状态账本查跨章矛盾(非阻断,只出报告)"><span class="ico" data-ico="warn"></span> 除虫</button>
+            <button id="btn-brain-rewrite" class="ghost hidden" title="选中一段设定,让 AI 按指令改写(候选出来你确认才落盘)"><span class="ico" data-ico="rewrite"></span> 改写选中</button>
+            <button id="btn-brain-continue" class="ghost hidden" title="让 AI 顺着这份设定往下续写一节(候选出来你确认才落盘)"><span class="ico" data-ico="edit"></span> AI 续写</button>
+            <button id="btn-rewrite" class="hidden"><span class="ico" data-ico="rewrite"></span> 重写选中</button>
+            <button id="btn-learn" class="hidden"><span class="ico" data-ico="learn"></span> 学这章的手改(learn)</button>
+            <button id="btn-save-file" class="primary hidden">保存</button>
+          </div>
+        </div>
+        <div id="search-bar" class="search-bar">
+          <input id="search-input" type="text" placeholder="在本章里查找…" />
+          <span id="search-count" class="sb-count"></span>
+          <button id="search-prev" class="mini" title="上一个" data-ico="arrowUp"></button>
+          <button id="search-next" class="mini" title="下一个" data-ico="arrowDown"></button>
+          <button id="search-close" class="ghost mini" title="关闭搜索" data-ico="close"></button>
+        </div>
+        <div id="nav-center" class="nav-center hidden">
+          <div class="nav-center-inner">
+            <div class="nav-center-head">
+              <span id="nav-center-ava"></span>
+              <div class="nav-center-title">
+                <div class="nav-center-name">领航员 · 陪你把地基打完</div>
+                <div class="nav-center-sub" id="nav-center-sub"></div>
+              </div>
+            </div>
+            <div id="nav-center-strip" class="nav-strip"></div>
+            <div id="nav-center-card" class="journey-card nav-host"></div>
+            <div class="nav-center-foot">
+              <button id="nav-browse" class="ghost">先自己逛逛</button>
+            </div>
+          </div>
+        </div>
+        <div class="editor-scroll">
+          <textarea id="editor" spellcheck="false" placeholder=""></textarea>
+          <div id="preview" class="md-preview hidden"></div>
+        </div>
+        <div id="editor-status" class="editor-status">
+          <span id="wordcount" class="wordcount"></span>
+          <div id="progress" class="progress hidden"><div id="progress-bar" class="progress-bar"></div></div>
+          <span id="status-note" class="status-note"></span>
+        </div>
+      </section>
+    </main>
+    <button id="focus-exit" class="ghost focus-exit" title="退出专注 Esc"><span class="ico" data-ico="focusExit"></span> 退出专注</button>
+  </div>
+
+  <!-- 写章节时的实时流水线面板 -->
+  <div id="run-overlay" class="overlay hidden">
+    <div class="run-card">
+      <h3 id="run-title">正在写…</h3>
+      <div id="agent-pills" class="pills"></div>
+      <div id="run-log" class="run-log"></div>
+      <div id="run-stream" class="run-stream"></div>
+      <div class="run-actions">
+        <button id="run-minimize" class="ghost">收起,后台织</button>
+        <button id="run-force" class="danger hidden">覆盖重写</button>
+        <button id="run-close" class="ghost hidden">完成,去看正文</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- seed 弹层 -->
+  <div id="seed-overlay" class="overlay hidden">
+    <div class="run-card">
+      <h3>让它懂你的嗓音(seed)</h3>
+      <div class="seg">
+        <button id="seed-tab-sample" class="seg-btn on">喂一段你写的字</button>
+        <button id="seed-tab-inherit" class="seg-btn">继承另一本书的指纹</button>
+      </div>
+      <div id="seed-pane-sample">
+        <p class="hint">它会从你的样本里提炼"写作指纹",之后写手照着它的味儿写。</p>
+        <textarea id="seed-text" class="seed-text" placeholder="贴 2-3 段你平时写的字…越像你越好"></textarea>
+      </div>
+      <div id="seed-pane-inherit" class="hidden">
+        <p class="hint">从你另一本书的写作指纹起步(继承后两本各自独立演进,互不影响)。</p>
+        <label class="hint">那本书的 <b>写作指纹.md</b> 完整路径</label>
+        <input id="seed-inherit-path" type="text" placeholder="/Users/你/Desktop/另一本书/外置大脑/写作指纹.md" />
+      </div>
+      <div class="row-end">
+        <button id="seed-cancel" class="ghost">取消</button>
+        <button id="seed-go" class="primary">提炼指纹</button>
+      </div>
+      <div id="seed-error" class="error"></div>
+    </div>
+  </div>
+
+  <!-- learn 结果:看清这次学到了什么,可一键撤销 -->
+  <div id="learn-overlay" class="overlay hidden">
+    <div class="run-card">
+      <h3><span id="learn-stamp" class="seal-stamp" aria-hidden="true">学</span>这次 learn 学到了什么</h3>
+      <div id="learn-summary" class="learn-sum"></div>
+      <p class="hint">下面是写作指纹这次的变化:<b>朱底=新学进的</b>(像印上了你的痕迹);<b>划线=拆掉的</b>(这条原来在你的指纹里、这次被抹掉了)。若有"形对神错",或删掉的是你不想丢的嗓音,点「撤销这次 learn」一键还原。</p>
+      <div id="learn-changes" class="learn-changes"></div>
+      <div id="learn-recap-wrap" class="hidden">
+        <div class="sub-head"><span class="ico" data-ico="pin"></span> 已补进卡章纲的写后摘要</div>
+        <div id="learn-recap" class="recap-block"></div>
+      </div>
+      <div id="learn-supp-wrap" class="hidden">
+        <div class="sub-head"><span class="ico" data-ico="brain"></span> 已随章补进外置大脑(追加在文件末尾「AI 补充」区,可改可删)</div>
+        <div id="learn-supp" class="recap-block"></div>
+      </div>
+      <div class="row-end">
+        <button id="learn-revert" class="danger">撤销这次 learn</button>
+        <button id="learn-keep" class="primary">保留,去看指纹</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 行内改写面板:锚在选区/行下方就地展开(中央弹层已退役)。chapter/brain 两用,元素 id 沿用旧弹层 -->
+  <div id="rewrite-inline" class="rewrite-inline hidden">
+    <div id="rewrite-src" class="rewrite-src"></div>
+    <input id="rewrite-instruction" type="text" />
+    <div id="rewrite-result" class="rewrite-result hidden"></div>
+    <div id="rewrite-error" class="error"></div>
+    <div class="row-end">
+      <button id="rewrite-cancel" class="ghost">取消</button>
+      <button id="rewrite-again" class="ghost hidden">再来一个</button>
+      <button id="rewrite-go" class="primary">重写</button>
+      <button id="rewrite-apply" class="primary hidden">用这个</button>
+    </div>
+  </div>
+
+  <button id="line-edit-btn" class="line-edit-btn" title="改这一行:告诉 AI 怎么改">改</button>
+
+  <!-- 设置:后端配置从顶栏收进来,写作界面只剩纸(工具不抢戏) -->
+  <div id="settings-overlay" class="overlay hidden">
+    <div class="run-card settings-card">
+      <h3>设置</h3>
+      <p class="hint">后端与写作偏好。配置存在这本书的项目文件夹里;点「写章」时也会自动保存这里的改动。</p>
+      <label class="field-label">供应商</label>
+      <select id="provider"></select>
+      <div id="key-hint" class="hint"></div>
+      <label class="field-label">模型</label>
+      <div class="field-row">
+        <select id="model" class="model" title="选择模型(下拉选;第三方供应商点「拉取可用模型」拉真实列表)"></select>
+        <button id="btn-fetch-models" class="ghost hidden" title="拉取这个供应商当前真实可用的模型列表(只读、不耗 token)"><span class="ico" data-ico="focus"></span> 拉取可用模型</button>
+      </div>
+      <input id="model-custom" type="text" class="hidden" autocomplete="off" placeholder="手动输入模型名" title="列表里没有想要的型号时,手动输入一个模型名" />
+      <input id="base-url" type="text" class="base-url hidden" title="第三方 OpenAI 兼容供应商的接口地址 base_url" placeholder="base_url(自定义供应商)" />
+      <label class="field-label" id="api-key-label">API Key</label>
+      <input id="api-key" type="password" title="DeepSeek / 自定义供应商需填(写进项目 .env);Claude / Codex 复用各自客户端的登录,不用填 key" />
+      <div class="field-row settings-status-row">
+        <button id="btn-probe" class="ghost hidden" title="检测 Claude / Codex 客户端是否就绪"><span class="ico" data-ico="focus"></span> 检测连接</button>
+        <span id="backend-status" class="backend-status"></span>
+      </div>
+      <label class="field-label">终稿目标字数</label>
+      <input id="chapter-chars" type="number" min="200" step="100" />
+      <label class="field-label">本书数据(纯本地)</label>
+      <div class="field-row">
+        <button id="btn-export" class="mini"><span class="ico" data-ico="export"></span> 导出全书 txt</button>
+        <button id="btn-backup" class="mini"><span class="ico" data-ico="backup"></span> 备份整本 zip</button>
+      </div>
+      <div class="row-end">
+        <button id="btn-doctor" class="ghost">环境自检</button>
+        <button id="settings-close" class="ghost">关闭</button>
+        <button id="btn-save-backend" class="primary">保存</button>
+      </div>
+      <div id="app-version" class="app-version" title="当前 Loom 版本"></div>
+    </div>
+  </div>
+
+  <!-- 新建一本书(从欢迎页收进弹层:一屏一事) -->
+  <div id="create-overlay" class="overlay hidden">
+    <div class="run-card settings-card">
+      <h3>新建一本书</h3>
+      <label class="field-label">书名</label>
+      <input id="new-name" type="text" placeholder="我的小说" />
+      <label class="field-label">放在哪个文件夹</label>
+      <div class="field-row">
+        <input id="new-parent" type="text" value="~/Desktop" />
+        <button id="new-parent-pick" class="ghost hidden">浏览…</button>
+      </div>
+      <label class="field-label">题材(可选,只拷一份对应速查给设定师)</label>
+      <select id="new-genre"><option value="">不选题材</option></select>
+      <label class="field-label">一句话设定(可选,AI 铺设定底稿按它起草)</label>
+      <textarea id="new-idea" class="draft-idea" placeholder="例:重生成崇祯,开局砍魏忠贤,拯救大明。留空=按书名+题材发挥。"></textarea>
+      <div class="row-end">
+        <button id="create-cancel" class="ghost">取消</button>
+        <button id="btn-create" class="primary">新建</button>
+      </div>
+      <div id="create-error" class="error"></div>
+    </div>
+  </div>
+
+  <!-- 导入已有的书(只需一次,之后在书架点选) -->
+  <div id="import-overlay" class="overlay hidden">
+    <div class="run-card settings-card">
+      <h3>导入已有的书</h3>
+      <p class="hint">选中那本书的项目文件夹(里面有 loom.toml)。只需导入这一次,以后它就在书架里。</p>
+      <div class="field-row">
+        <input id="open-path" type="text" placeholder="/Users/你/Desktop/我的小说" />
+        <button id="open-path-pick" class="ghost hidden">浏览…</button>
+      </div>
+      <div class="row-end">
+        <button id="import-cancel" class="ghost">取消</button>
+        <button id="btn-open" class="primary">导入并打开</button>
+      </div>
+      <div id="import-error" class="error"></div>
+    </div>
+  </div>
+
+  <!-- 导入资料夹:把已有设定/大纲 md 机械接成一本新书 -->
+  <div id="folder-overlay" class="overlay hidden">
+    <div class="run-card settings-card">
+      <h3>导入资料夹 · 接成一本新书</h3>
+      <p class="hint">选一个装着你已有设定/大纲/章纲、或已写好的小说(txt/md)的文件夹,Loom 按文件名归位、原样接进来——不改你一个字。</p>
+      <div class="field-row">
+        <input id="folder-path" type="text" placeholder="/Users/你/我的小说设定" />
+        <button id="folder-pick" class="ghost hidden">浏览…</button>
+      </div>
+      <div class="row-end">
+        <button id="folder-cancel" class="ghost">取消</button>
+        <button id="folder-scan" class="primary">扫描</button>
+      </div>
+      <div id="folder-confirm" class="hidden">
+        <label class="field-label">书名</label>
+        <input id="folder-name" type="text" />
+        <div id="folder-routed" class="folder-routed"></div>
+        <div class="row-end">
+          <button id="folder-commit" class="primary">导入并打开</button>
+        </div>
+      </div>
+      <div id="folder-error" class="error"></div>
+    </div>
+  </div>
+
+  <!-- 从正文提炼设定:诊断确认屏(一屏勾选/改写候选,commit 落盘) -->
+  <div id="diagnose-overlay" class="overlay hidden">
+    <div class="run-card settings-card">
+      <h3>从正文提炼设定</h3>
+      <p class="hint">这些是 Loom 从你正文里提炼的设定候选(带出处)。勾选要接受的、可改;不对的取消勾选。立项要你自己填,这里不提炼。</p>
+      <div id="diag-body"></div>
+      <label class="field-label">哪个是主角?(填名字,落成「主角·名字」卡)</label>
+      <input id="diag-protagonist" type="text" placeholder="如:沈砚" />
+      <div class="row-end">
+        <button id="diag-cancel" class="ghost">取消</button>
+        <button id="diag-commit" class="primary">确认预填</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 接入模型(用户级默认后端:连一次全局记住,新建的每本书自动继承) -->
+  <div id="connect-overlay" class="overlay hidden">
+    <div class="run-card settings-card">
+      <h3>接入模型</h3>
+      <p class="hint">连一次就好——填进去的会成为默认后端,以后<b>新建的每本书自动用它</b>,不用每本重填。key 只存你电脑本地,Loom 没有服务器。</p>
+      <label class="field-label">供应商</label>
+      <select id="cn-provider"></select>
+      <div id="cn-key-hint" class="hint"></div>
+      <label class="field-label" id="cn-key-label">API Key</label>
+      <input id="cn-api-key" type="password" title="国产直连供应商需填;Claude / Codex 复用本机客户端登录,不用填 key" />
+      <input id="cn-base-url" type="text" class="base-url hidden" placeholder="base_url(自定义供应商)" />
+      <label class="field-label">模型</label>
+      <div class="field-row">
+        <select id="cn-model" class="model"></select>
+        <button id="cn-fetch-models" class="ghost hidden"><span class="ico" data-ico="focus"></span> 拉取可用模型</button>
+      </div>
+      <input id="cn-model-custom" type="text" class="hidden" autocomplete="off" placeholder="手动输入模型名" />
+      <div class="field-row settings-status-row">
+        <button id="cn-probe" class="ghost hidden"><span class="ico" data-ico="focus"></span> 检测连接</button>
+        <span id="cn-status" class="backend-status"></span>
+      </div>
+      <div class="row-end">
+        <button id="cn-cancel" class="ghost">以后再说</button>
+        <button id="cn-save" class="primary">接入,记住它</button>
+      </div>
+      <div id="cn-error" class="error"></div>
+    </div>
+  </div>
+
+  <!-- 脉络:全书的三个只读投影(时间轴/伏笔账本/专名册) -->
+  <div id="studio-overlay" class="overlay hidden">
+    <div class="run-card studio-card">
+      <h3>脉络</h3>
+      <div class="seg">
+        <button id="studio-tab-timeline" class="seg-btn on">时间轴</button>
+        <button id="studio-tab-foreshadow" class="seg-btn">伏笔账本</button>
+        <button id="studio-tab-names" class="seg-btn">专名册</button>
+        <button id="studio-tab-statebook" class="seg-btn">账本</button>
+      </div>
+      <div id="studio-body" class="studio-body"></div>
+      <div class="row-end">
+        <button id="studio-close" class="primary">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 除虫报告:非阻断,只报告;「按建议改」联动行内改写面板 -->
+  <div id="debug-overlay" class="overlay hidden">
+    <div class="run-card studio-card">
+      <h3 id="debug-title">除虫报告</h3>
+      <div id="debug-body" class="studio-body"></div>
+      <div class="row-end">
+        <button id="debug-close" class="primary">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- doctor 自检面板 -->
+  <div id="doctor-overlay" class="overlay hidden">
+    <div class="run-card">
+      <h3>环境自检</h3>
+      <div id="doctor-list" class="doctor-list"></div>
+      <div class="row-end">
+        <button id="doctor-close" class="primary">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 通用引导:skills「这是什么」、外置大脑空/未懂你时的 onboarding(不贴原文) -->
+  <div id="guide-overlay" class="overlay hidden">
+    <div class="run-card guide-card">
+      <h3 id="guide-title"></h3>
+      <div id="guide-body" class="guide-body"></div>
+      <div class="row-end">
+        <button id="guide-ghost" class="ghost"></button>
+        <button id="guide-primary" class="primary"></button>
+      </div>
+    </div>
+  </div>
+
+  <button id="nav-ball" class="nav-ball hidden" title="领航员">
+    <span id="nav-ball-ava"></span>
+    <span id="nav-dot" class="nav-dot hidden"></span>
+  </button>
+  <div id="nav-popover" class="nav-popover hidden">
+    <div class="nav-pop-head">
+    </div>
+    <div id="nav-pop-list" class="nav-pop-list"></div>
+    <div id="nav-pop-card" class="journey-card nav-host"></div>
+  </div>
+
+  <!-- 本章版本历史:覆盖前自动留快照,可预览 + 一键回滚 -->
+  <div id="history-overlay" class="overlay hidden">
+    <div class="run-card">
+      <h3>本章版本历史</h3>
+      <p class="hint">每次保存/AI 重写覆盖前,都会先把上一版存一份(最多 30 份)。回滚前会把当前版本也存一份,随时能再回来。</p>
+      <div id="history-list" class="history-list"></div>
+      <div class="row-end">
+        <button id="history-close" class="primary">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- agent 全流程:点任一 agent → 看「一章怎么织出来」5 道工序(而非贴提示词) -->
+  <div id="flow-overlay" class="overlay hidden">
+    <div class="run-card flow-card">
+      <h3>一章,是这样织出来的</h3>
+      <p class="hint">5 个 Agent 接力跑一遍流水线,产出一章正文;然后你手改、点 learn,它就越写越像你。点任一棒看它干什么。</p>
+      <div class="flow-inputs">输入 · 外置大脑：世界观 / 人物卡 / 卡章纲 / 写作指纹 ＋ skills 方法论</div>
+      <div id="flow-stages" class="flow-stages"></div>
+      <div class="flow-loop">写完终稿 → 你手改 → 「学这章的手改 learn」 → 写作指纹更新 → 下一章更像你</div>
+      <div class="row-end">
+        <button id="flow-prompt" class="ghost">查看这一棒的提示词</button>
+        <button id="flow-close" class="primary">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 命令面板 ⌘K -->
+  <div id="cmdk" class="cmdk hidden">
+    <div class="cmdk-box">
+      <input id="cmdk-input" type="text" placeholder="输入命令…(写下一章 / 重写 / 主题 / 专注 / 导出…)" />
+      <div id="cmdk-list" class="cmdk-list"></div>
+    </div>
+  </div>
+
+  <!-- 朱批浮条:选中正文时就地浮出(重写这段/复制) -->
+  <div id="seal-bar" class="seal-bar">
+    <button id="seal-rewrite" class="sb-rewrite"><span class="ico" data-ico="rewrite"></span> 重写这段</button>
+    <button id="seal-copy">复制</button>
+  </div>
+
+  <!-- 织章状态条:写章弹窗收起后,织机在底部继续响着 -->
+  <div id="run-strip" class="run-strip hidden">
+    <span id="rs-label" class="rs-label"></span>
+    <span id="rs-pills" class="rs-pills"></span>
+    <span id="rs-count" class="rs-count"></span>
+    <button id="rs-expand" class="mini ghost">展开</button>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- 图标:iconfont(阿里矢量图标库)Symbol 方案。两步接上,见 docs/design/iconfont.md
+       1) iconfont.cn 建项目 → 按「采购清单」加图标 → 每个图标命名为清单里的 id(或改 app.js 的 IC 映射)
+       2) 在「Symbol」标签「下载至本地」拿到一个 .js → 存为 loom/webui/iconfont.js(离线可用)
+          想图省事也可换成在线链接 //at.alicdn.com/t/c/font_xxx.js(需联网)。
+       接上前:文字标签照常显示,图标位先空着。 -->
+  <script src="/iconfont.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

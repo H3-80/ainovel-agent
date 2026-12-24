@@ -1,0 +1,27 @@
+# 核心依赖
+openai>=1.40.0,<2.0.0
+gradio>=4.44.0,<5.0.0
+pyyaml>=6.0
+python-dotenv>=1.0.0
+
+# 数据层
+# sqlite3 标准库自带，无需 pip
+
+# 工具
+rich>=13.7.0
+tqdm>=4.66.0
+
+# 测试
+pytest>=8.0.0
+pytest-cov>=5.0.0
+
+# 可选：文风 RAG 向量化（按需启用）
+# chromadb>=0.5.5
+# sentence-transformers>=3.0.0
+
+# 可选：发布模块（Playwright 自动化，说明书 3.4 OpenNovel）
+# playwright>=1.45.0
+
+# 可选：本地模型（说明书 5.2 分级调度）
+# ollama>=0.3.0
+# vllm>=0.5.0

@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ainovel-agent"
+version = "1.0.0"
+description = "定制化 AI 小说创作 Agent - 模块化乐高式整合架构"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0 + MIT 复合（详见 LICENSE）" }
+authors = [
+    { name = "ainovel-agent team" },
+]
+dependencies = [
+    "openai>=1.40.0,<2.0.0",
+    "gradio>=4.44.0,<5.0.0",
+    "pyyaml>=6.0",
+    "python-dotenv>=1.0.0",
+    "rich>=13.7.0",
+    "tqdm>=4.66.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-cov>=5.0.0",
+]
+rag = [
+    "chromadb>=0.5.5",
+    "sentence-transformers>=3.0.0",
+]
+publish = [
+    "playwright>=1.45.0",
+]
+local = [
+    "ollama>=0.3.0",
+]
+
+[project.scripts]
+ainovel-agent = "ainovel_engine.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["ainovel_engine*", "webui*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
